@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Link Downloader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            font-weight: 500;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .button {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .button.secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .links-preview {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .link-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .link-context {
+            font-weight: 500;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .link-url {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 12px;
+            color: #4facfe;
+            word-break: break-all;
+        }
+
+        .suggested-filename {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .progress-section {
+            margin-top: 20px;
+        }
+
+        .progress-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .status {
+            font-size: 12px;
+            margin-top: 5px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .status.downloading {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .status.completed {
+            background: #c6f6d5;
+            color: #2f855a;
+        }
+
+        .status.error {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .folder-selection {
+            background: #f0f9ff;
+            border: 2px dashed #4facfe;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .selected-folder {
+            background: #c6f6d5;
+            border-color: #38a169;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .downloading {
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Smart Link Downloader</h1>
+            <p>Intelligently extract links and download files with contextual naming</p>
+        </div>
+
+        <div class="main-content">
+            <div class="section">
+                <h2>📁 Download Location</h2>
+                <div class="folder-selection" id="folderSelection">
+                    <p>Click to select download folder</p>
+                    <button class="button" id="selectFolderBtn">Choose Folder</button>
+                    <div id="selectedFolderPath" style="margin-top: 10px; font-family: monospace; font-size: 12px; color: #666;"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📝 Text Input</h2>
+                <div class="input-group">
+                    <label for="textInput">Paste your text containing links here:</label>
+                    <textarea 
+                        id="textInput" 
+                        placeholder="Example:
+ABI Research - &quot;101 Tech Trends That Will—And Won't—Shape 2025&quot; - December 2024 - https://example.com/file.pdf
+Accenture - &quot;Technology Vision 2025: AI Declaration&quot; - January 2025 - https://example.com/tech-vision.pdf
+
+The app will extract links and generate smart filenames based on the context..."
+                    ></textarea>
+                </div>
+                <button class="button" id="extractLinksBtn">Extract Links</button>
+            </div>
+
+            <div class="section" id="linksSection" style="display: none;">
+                <h2>🔗 Detected Links</h2>
+                <div id="linksPreview" class="links-preview"></div>
+                <button class="button secondary" id="downloadBtn" disabled>Download All Files</button>
+            </div>
+
+            <div class="section" id="progressSection" style="display: none;">
+                <h2>⬇️ Download Progress</h2>
+                <div id="progressContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let extractedLinks = [];
+        let selectedFolder = null;
+
+        // DOM Elements
+        const textInput = document.getElementById('textInput');
+        const extractLinksBtn = document.getElementById('extractLinksBtn');
+        const linksSection = document.getElementById('linksSection');
+        const linksPreview = document.getElementById('linksPreview');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const progressSection = document.getElementById('progressSection');
+        const progressContainer = document.getElementById('progressContainer');
+        const selectFolderBtn = document.getElementById('selectFolderBtn');
+        const folderSelection = document.getElementById('folderSelection');
+        const selectedFolderPath = document.getElementById('selectedFolderPath');
+
+        // Folder selection
+        selectFolderBtn.addEventListener('click', async () => {
+            const folder = await window.electronAPI.selectDownloadFolder();
+            if (folder) {
+                selectedFolder = folder;
+                selectedFolderPath.textContent = folder;
+                folderSelection.classList.add('selected-folder');
+                folderSelection.querySelector('p').textContent = 'Download folder selected:';
+                updateDownloadButtonState();
+            }
+        });
+
+        // Extract links
+        extractLinksBtn.addEventListener('click', async () => {
+            const text = textInput.value.trim();
+            if (!text) return;
+
+            extractLinksBtn.disabled = true;
+            extractLinksBtn.textContent = 'Extracting...';
+
+            try {
+                extractedLinks = await window.electronAPI.extractLinks(text);
+                displayLinks(extractedLinks);
+                
+                if (extractedLinks.length > 0) {
+                    linksSection.style.display = 'block';
+                    updateDownloadButtonState();
+                } else {
+                    alert('No valid links found in the text.');
+                }
+            } catch (error) {
+                console.error('Error extracting links:', error);
+                alert('Error extracting links: ' + error.message);
+            }
+
+            extractLinksBtn.disabled = false;
+            extractLinksBtn.textContent = 'Extract Links';
+        });
+
+        // Display extracted links
+        function displayLinks(links) {
+            linksPreview.innerHTML = '';
+            
+            links.forEach((link, index) => {
+                const linkItem = document.createElement('div');
+                linkItem.className = 'link-item';
+                
+                // Generate suggested filename for preview
+                const suggestedName = generateSmartFilename(link.context, link.url);
+                
+                linkItem.innerHTML = `
+                    <div class="link-context">${escapeHtml(link.context)}</div>
+                    <div class="link-url">${escapeHtml(link.url)}</div>
+                    <div class="suggested-filename">📄 Suggested filename: ${escapeHtml(suggestedName)}</div>
+                `;
+                
+                linksPreview.appendChild(linkItem);
+            });
+        }
+
+        // Simple filename generation for preview (matches backend logic)
+        function generateSmartFilename(context, url) {
+            const urlPath = new URL(url).pathname;
+            const extension = urlPath.split('.').pop() || 'pdf';
+            
+            let filename = context
+                .replace(/^(.*?)\s*-\s*["']?/, '')
+                .replace(/["']\s*-.*$/, '')
+                .replace(/\s*-\s*(January|February|March|April|May|June|July|August|September|October|November|December)\s*\d{4}.*$/i, '')
+                .replace(/\s*-\s*no public link.*$/i, '')
+                .replace(/https?:\/\/[^\s]+/g, '')
+                .replace(/[""]/g, '"')
+                .replace(/^["']|["']$/g, '')
+                .trim();
+            
+            const quotedMatch = filename.match(/["']([^"']+)["']/);
+            if (quotedMatch) {
+                filename = quotedMatch[1];
+            }
+            
+            filename = filename
+                .replace(/[<>:"/\\|?*]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+            
+            if (filename.length > 100) {
+                const truncated = filename.substring(0, 100);
+                const lastSpace = truncated.lastIndexOf(' ');
+                filename = lastSpace > 70 ? truncated.substring(0, lastSpace) : truncated;
+            }
+            
+            if (!filename || filename.length < 3) {
+                filename = 'download_' + Date.now();
+            }
+            
+            return filename + '.' + extension;
+        }
+
+        // Update download button state
+        function updateDownloadButtonState() {
+            downloadBtn.disabled = !selectedFolder || extractedLinks.length === 0;
+        }
+
+        // Download files
+        downloadBtn.addEventListener('click', async () => {
+            if (!selectedFolder || extractedLinks.length === 0) return;
+
+            downloadBtn.disabled = true;
+            downloadBtn.textContent = 'Downloading...';
+            progressSection.style.display = 'block';
+            
+            // Setup progress container
+            progressContainer.innerHTML = '';
+            extractedLinks.forEach((link, index) => {
+                const progressItem = document.createElement('div');
+                progressItem.className = 'progress-item';
+                progressItem.innerHTML = `
+                    <div class="link-context">${escapeHtml(link.context)}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%" id="progress-${index}"></div>
+                    </div>
+                    <div class="status" id="status-${index}">Waiting...</div>
+                `;
+                progressContainer.appendChild(progressItem);
+            });
+
+            try {
+                // Set up progress listeners
+                window.electronAPI.onDownloadProgress((data) => {
+                    const statusEl = document.getElementById(`status-${data.index}`);
+                    if (statusEl) {
+                        statusEl.textContent = `${data.status}: ${data.filename}`;
+                        statusEl.className = `status ${data.status}`;
+                        
+                        if (data.status === 'downloading') {
+                            statusEl.closest('.progress-item').classList.add('downloading');
+                        } else {
+                            statusEl.closest('.progress-item').classList.remove('downloading');
+                        }
+                    }
+                });
+
+                window.electronAPI.onFileProgress((data) => {
+                    const progressEl = document.getElementById(`progress-${data.index}`);
+                    if (progressEl) {
+                        progressEl.style.width = `${data.progress}%`;
+                    }
+                });
+
+                // Start download
+                const results = await window.electronAPI.downloadFiles(extractedLinks, selectedFolder);
+                
+                // Show completion message
+                const successCount = results.filter(r => r.status === 'success').length;
+                const errorCount = results.filter(r => r.status === 'error').length;
+                
+                alert(`Download completed!\n✅ Successfully downloaded: ${successCount} files\n❌ Failed: ${errorCount} files`);
+                
+            } catch (error) {
+                console.error('Download error:', error);
+                alert('Download error: ' + error.message);
+            }
+
+            downloadBtn.disabled = false;
+            downloadBtn.textContent = 'Download All Files';
+        });
+
+        // Utility function
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Auto-extract links when pasting
+        textInput.addEventListener('paste', () => {
+            setTimeout(() => {
+                if (textInput.value.trim()) {
+                    extractLinksBtn.click();
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>
