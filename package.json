@@ -18,12 +18,12 @@
   "author": "Smart Link Downloader",
   "license": "MIT",
   "devDependencies": {
-    "electron": "^28.3.3",
-    "electron-builder": "^24.13.3"
+    "electron": "^39.8.5",
+    "electron-builder": "^26.8.1"
   },
   "dependencies": {
     "@google/generative-ai": "^0.2.1",
-    "axios": "^1.11.0",
+    "axios": "^1.16.0",
     "cheerio": "^1.0.0-rc.12",
     "fs-extra": "^11.3.1",
     "openai": "^4.104.0",
